@@ -32,13 +32,6 @@ public final class QuadrantConfig
 	@SerializedName("flat")
 	FlatConfig flat;
 
-	public QuadrantConfig(GeneratorKind generator, boolean clearGeneratedContent, FlatConfig flat)
-	{
-		this.generator = generator;
-		this.clearGeneratedContent = clearGeneratedContent;
-		this.flat = flat;
-	}
-
 	public GeneratorKind getGenerator()
 	{
 		return this.generator;

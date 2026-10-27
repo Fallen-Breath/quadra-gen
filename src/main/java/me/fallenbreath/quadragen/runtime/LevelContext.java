@@ -25,7 +25,6 @@ import me.fallenbreath.quadragen.core.QuadrantPlan;
 import me.fallenbreath.quadragen.config.AdvertisedWorldType;
 import me.fallenbreath.quadragen.utils.compat.ChunkPosCompat;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 
 import java.util.Collections;
 import java.util.EnumMap;
@@ -34,13 +33,11 @@ import java.util.Map;
 public final class LevelContext
 {
 	private final Map<Quadrant, QuadrantPlan> plans;
-	private final NoiseBasedChunkGenerator noiseGenerator;
 	private final AdvertisedWorldType advertisedWorldType;
 
-	public LevelContext(Map<Quadrant, QuadrantPlan> plans, NoiseBasedChunkGenerator noiseGenerator, AdvertisedWorldType advertisedWorldType)
+	public LevelContext(Map<Quadrant, QuadrantPlan> plans, AdvertisedWorldType advertisedWorldType)
 	{
 		this.plans = Collections.unmodifiableMap(new EnumMap<Quadrant, QuadrantPlan>(plans));
-		this.noiseGenerator = noiseGenerator;
 		this.advertisedWorldType = advertisedWorldType;
 	}
 
@@ -57,11 +54,6 @@ public final class LevelContext
 			throw new IllegalArgumentException("Missing quadrant plan " + quadrant);
 		}
 		return plan;
-	}
-
-	public NoiseBasedChunkGenerator getNoiseGenerator()
-	{
-		return this.noiseGenerator;
 	}
 
 	public QuadrantPlan getPlanAt(int x, int z)

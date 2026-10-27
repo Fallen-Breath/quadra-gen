@@ -23,7 +23,6 @@ package me.fallenbreath.quadragen.utils.compat;
 //#if MC >= 1.17.1
 import net.minecraft.world.level.LevelHeightAccessor;
 //#else
-//$$ import net.minecraft.world.level.Level;
 //$$ import net.minecraft.world.level.LevelAccessor;
 //#endif
 
@@ -64,21 +63,6 @@ public final class LevelHeightCompat
 		//$$ return accessor.getMaxBuildHeight() - 1;
 		//#else
 		//$$ return 255;
-		//#endif
-	}
-
-	public static boolean contains(
-			//#if MC >= 1.17.1
-			LevelHeightAccessor accessor,
-			//#else
-			//$$ LevelAccessor accessor,
-			//#endif
-			int y)
-	{
-		//#if MC >= 1.17.1
-		return !accessor.isOutsideBuildHeight(y);
-		//#else
-		//$$ return !Level.isOutsideBuildHeight(y);
 		//#endif
 	}
 }

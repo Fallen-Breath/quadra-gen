@@ -22,8 +22,6 @@ package me.fallenbreath.quadragen.config;
 
 import com.google.gson.annotations.SerializedName;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public final class FlatConfig
@@ -32,12 +30,6 @@ public final class FlatConfig
 	String biome;
 	@SerializedName("layers")
 	List<FlatLayerConfig> layers;
-
-	public FlatConfig(String biome, List<FlatLayerConfig> layers)
-	{
-		this.biome = biome;
-		this.layers = Collections.unmodifiableList(new ArrayList<FlatLayerConfig>(layers));
-	}
 
 	public String getBiome()
 	{

@@ -33,7 +33,7 @@ public final class NbtCompat
 		//#if MC >= 1.21.5
 		return tag.getBooleanOr(key, defaultValue);
 		//#else
-		//$$ return tag.getBoolean(key);
+		//$$ return tag.contains(key, 99) ? tag.getBoolean(key) : defaultValue;
 		//#endif
 	}
 
@@ -42,7 +42,7 @@ public final class NbtCompat
 		//#if MC >= 1.21.5
 		return tag.getIntOr(key, defaultValue);
 		//#else
-		//$$ return tag.contains(key) ? tag.getInt(key) : defaultValue;
+		//$$ return tag.contains(key, 99) ? tag.getInt(key) : defaultValue;
 		//#endif
 	}
 

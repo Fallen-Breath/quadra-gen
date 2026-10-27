@@ -23,8 +23,6 @@ package me.fallenbreath.quadragen.config;
 import com.google.gson.annotations.SerializedName;
 import me.fallenbreath.quadragen.core.Quadrant;
 
-import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class DimensionConfig
@@ -35,18 +33,6 @@ public final class DimensionConfig
 	AdvertisedWorldType advertisedWorldType;
 	@SerializedName("quadrants")
 	Map<String, QuadrantConfig> quadrants;
-
-	public DimensionConfig(boolean enabled, AdvertisedWorldType advertisedWorldType, Map<Quadrant, QuadrantConfig> quadrants)
-	{
-		this.enabled = enabled;
-		this.advertisedWorldType = advertisedWorldType;
-		Map<String, QuadrantConfig> values = new LinkedHashMap<String, QuadrantConfig>();
-		for (Map.Entry<Quadrant, QuadrantConfig> entry : quadrants.entrySet())
-		{
-			values.put(entry.getKey().getConfigKey(), entry.getValue());
-		}
-		this.quadrants = Collections.unmodifiableMap(values);
-	}
 
 	public AdvertisedWorldType getAdvertisedWorldType()
 	{

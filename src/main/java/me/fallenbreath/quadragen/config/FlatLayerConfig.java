@@ -29,12 +29,6 @@ public final class FlatLayerConfig
 	@SerializedName("count")
 	Integer count;
 
-	public FlatLayerConfig(String block, int count)
-	{
-		this.block = block;
-		this.count = count;
-	}
-
 	public String getBlock()
 	{
 		return this.block;

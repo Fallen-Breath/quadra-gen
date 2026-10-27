@@ -37,15 +37,6 @@ public final class QuadraGenConfig
 	@SerializedName("overworld")
 	DimensionConfig overworld;
 
-	public QuadraGenConfig(boolean enabled, boolean enabledInSingleplayer, DimensionConfig overworld, DimensionConfig nether)
-	{
-		this.schemaVersion = SCHEMA_VERSION;
-		this.enabled = enabled;
-		this.enabledInSingleplayer = enabledInSingleplayer;
-		this.nether = nether;
-		this.overworld = overworld;
-	}
-
 	public boolean isEnabled()
 	{
 		return this.enabled;
