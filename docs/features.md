@@ -88,7 +88,6 @@ A Flat quadrant consists of a fixed biome and an ordered list of block layers.
 - The first layer starts at the minimum buildable height of the current dimension; no separate starting height is configurable. When the same configuration is used for a different Minecraft version or a different dimension, the actual starting Y changes with the world height of that version and dimension.
 - Each layer has a block ID and a positive integer thickness, and the total thickness must not exceed the buildable height of the current dimension.
 - The layer configuration expresses the default state of blocks and cannot specify block state properties such as facing or waterlogging.
-- Layer placement follows the rules of the vanilla flat generator of the corresponding version, including layers that vanilla places in a later generation step (such as layers of blocks that are not complete solid cubes, for example glass). Those layers are still placed, and height queries do not lose them because of placement order.
 - Flat quadrants do not generate the structures, lakes, or ordinary biome decoration of vanilla flat worlds.
 - An empty layer list is a valid configuration meaning a completely empty Flat, and it does not generate the initial platform that comes with the vanilla Void preset.
 - Height and block column queries are based on the complete configured layers, independent of the chunk's generation progress.
@@ -148,11 +147,10 @@ What structure data is kept:
 - Noise clear: the positions, ranges, and associated data of structures are kept, but no structure blocks, loot containers, spawners, or related worldgen mobs are placed;
 - Flat and Flat clear: no structures of their own are produced, and coordinates in these quadrants are not treated as valid structure sources merely because the underlying world is Noise.
 
-Structure locating follows the structure data actually kept:
+Structure locating:
 
 - Noise structures and the structures kept in Noise clear can be located;
-- A Flat quadrant does not report a structure that was not actually built there;
-- Eyes of Ender, exploration maps, dolphin treasure hunting, and villager map trades report the same results as the structure-locating commands.
+- A Flat quadrant does not report a structure that was not actually built there.
 
 Noise structures near the axes may partially extend into an adjacent quadrant. Adjacent chunks keep the associated data needed to recognize such a structure, so structure-range mob spawning, maps, and explored-structure counts are not abruptly cut off at the axes. This cross-boundary association is not equivalent to Flat quadrants having structure generation enabled.
 
@@ -161,8 +159,6 @@ Noise structures near the axes may partially extend into an adjacent quadrant. A
 Base terrain has a strict boundary: Flat or clear chunks do not generate Noise base terrain, surfaces, or caves, and ordinary Noise chunks (`generator` set to `noise` with clear disabled) do not treat Flat or clear chunks as cave sources. Caves do not continuously carve into ordinary Noise areas from distant incompatible quadrants.
 
 Structures and decoration follow the vanilla neighbor-generation range without per-block hard clipping. Limited cross-boundary content such as tree edges or structure corners may appear near the axes; its range is decided by the vanilla generation behavior of the corresponding version, and it does not form a channel that continuously pollutes other quadrants from a distance.
-
-In Minecraft 26.2 and above, vanilla surface generation consults the actual biomes of the target chunk and its surrounding chunks. Noise chunks next to the axes may therefore be locally affected by the biomes of an adjacent Flat quadrant (only when those biomes also belong to the current dimension's natural biome set). The other target versions do not have this behavior.
 
 The runtime world state has no quadrant walls: entities, player-placed blocks, fluids, explosions, redstone, POI, raids, and portals can all cross the axes.
 
@@ -177,35 +173,31 @@ The two Noise modes always use the vanilla natural sea level of the current dime
 The two terrain types have their own sea levels: a Flat quadrant uses the sea level of the vanilla Flat world of the corresponding version, and a Noise quadrant uses the natural sea level of the dimension. Which one a check gets depends on whether it has a position:
 
 - A check with explicit X/Z coordinates uses the sea level of the quadrant at that position, so a Flat quadrant behaves like a vanilla Flat world there, and a Noise quadrant like a vanilla natural world;
-- A check without coordinates keeps the dimension-level natural value, and never infers the quadrant from the nearest player, the current task, or other implicit state.
+- A check without coordinates keeps the vanilla dimension-level value of the corresponding version, and never infers the quadrant from the nearest player, the current task, or other implicit state.
 
 The checks that use the sea level as a threshold include precipitation and weather, snow and freezing, and underwater and aquatic rules. `clear_generated_content` does not change the sea level semantics.
 
 | Minecraft version | Runtime behavior |
 | --- | --- |
-| 1.14.4–1.21.1 | The two terrain types are not distinguished; every check keeps the dimension-level natural value |
+| 1.14.4–1.21.1 | The two terrain types are not distinguished; vanilla behavior of the corresponding version is preserved |
 | 1.21.3 and above | Checks with explicit coordinates follow the quadrant |
 | 1.21.11 and above | On top of the previous row, the Nautilus spawn-height check also follows the quadrant |
 
 In the target versions of 1.21.3 and above, the vanilla Flat sea level is `-63`; the Overworld and Nether Noise values come from their respective natural generation settings, usually `63` and `32`.
 
-### 9.3 Client Visibility
-
-A client receives one dimension-level sea level, so the client-side checks that read it keep using the natural value, even inside a Flat quadrant. The client-side behavior of the two terrain types is described in section 10.
-
 ## 10. Client-side Behavior
 
 ### 10.1 Vanilla Clients
 
-A client without the mod receives a single advertised world type for the dimension, so it presents one client-side appearance for the whole dimension: Flat or Noise according to that type, with no switching at the quadrant axes until the next login, respawn, or dimension change.
+A client without the mod receives a single advertised world type for the dimension, so it presents one client-side appearance for the whole dimension: Flat or Noise according to that type, with no switching at the quadrant axes until the next login or dimension change. Death and respawn in the same dimension do not refresh this appearance.
 
-The advertised world type decides the client-side Flat or Noise appearance, such as the horizon, the dark disc of the sky, and void fog. The sea level stays the natural one of the dimension: the save still records the underlying world type of the dimension as the vanilla Noise one, so a vanilla client inside a Flat quadrant keeps the natural sea level for its local precipitation and freezing checks (see 9.3).
+The advertised world type decides the client-side Flat or Noise appearance, such as the horizon, the dark disc of the sky, and void fog. The sea level stays at the vanilla dimension-level value of the corresponding version: the save still records the underlying world type of the dimension as the vanilla Noise one, so a vanilla client inside a Flat quadrant keeps that value for its local precipitation and freezing checks.
 
 When the mod is absent on the server, or the dimension is disabled or unsupported, the advertised world type is the vanilla one, and clients behave as in an ordinary vanilla world.
 
 ### 10.2 Advertised World Type
 
-Each dimension advertises a world type to its clients through `advertised_world_type`. `flat` always advertises Flat, `noise` always advertises Noise, and `auto` advertises according to the quadrant the player is in at that moment: the two Flat modes advertise Flat, and the two Noise modes advertise Noise. The value is computed at login, respawn, and dimension change, and stays unchanged afterwards.
+Each dimension advertises a world type to its clients through `advertised_world_type`. `flat` always advertises Flat, `noise` always advertises Noise, and `auto` advertises according to the quadrant the player is in at that moment: the two Flat modes advertise Flat, and the two Noise modes advertise Noise.
 
 For cross-dimension Nether portal travel in Minecraft 1.14.4–1.20.6, `auto` uses the departure X/Z to select the quadrant type in the destination dimension; the appearance on a vanilla client may differ from the landing quadrant. This is a compromise in the current implementation.
 
@@ -305,5 +297,4 @@ Except for the version differences listed below, all versions provide the same f
 | Reserved chunks at the axes for the initial spawn | 16 in 1.14.4–1.17.1; 5 in 1.18.2 and above | See section 12 |
 | Runtime sea level | Per quadrant from 1.21.3; also covers the Nautilus from 1.21.11 | See 9.2 |
 | Client precipitation | 1.21.3 and above | See 10.3 |
-| Neighbor biome reference in surface generation | 26.2 and above | See section 8 |
 | Special spawners and slime suppression | 1.14.4–1.15.2 | See 11.3 |
