@@ -29,13 +29,25 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+
+//#if MC >= 26.4
+//$$ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+//$$ import java.util.concurrent.CompletableFuture;
+//#else
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+//#endif
 
 @Mixin(ChunkGenerator.class)
 public abstract class StructureGenerationMixin
 {
 	@Inject(method = "createStructures", at = @At("HEAD"), cancellable = true)
-	private void createStructures(CallbackInfo ci, @Local(argsOnly = true) ChunkAccess centerChunk)
+	private void createStructures(
+			//#if MC >= 26.4
+			//$$ CallbackInfoReturnable<CompletableFuture<ChunkAccess>> cir,
+			//#else
+			CallbackInfo ci,
+			//#endif
+			@Local(argsOnly = true) ChunkAccess centerChunk)
 	{
 		LevelContext context = ((GeneratorContextAccess)this).getLevelContext$quadragen();
 		if (context != null
@@ -47,7 +59,11 @@ public abstract class StructureGenerationMixin
 			QuadrantPlan plan = context.getPlanAt(centerChunk.getPos());
 			if (plan.isFlat())
 			{
+				//#if MC >= 26.4
+				//$$ cir.setReturnValue(CompletableFuture.completedFuture(centerChunk));
+				//#else
 				ci.cancel();
+				//#endif
 			}
 		}
 	}

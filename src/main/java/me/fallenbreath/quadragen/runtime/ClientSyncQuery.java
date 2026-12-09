@@ -22,9 +22,12 @@ package me.fallenbreath.quadragen.runtime;
 
 import me.fallenbreath.quadragen.core.Quadrant;
 import me.fallenbreath.quadragen.network.ClientSyncState;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+
+//#if MC < 26.4
+import net.minecraft.client.multiplayer.ClientLevel;
+//#endif
 
 /**
  * Position-aware queries for the client-side vanilla assumptions represented by
@@ -36,6 +39,7 @@ public final class ClientSyncQuery
 	{
 	}
 
+	//#if MC < 26.4
 	/**
 	 * Mirrors {@link net.minecraft.client.multiplayer.ClientLevel.ClientLevelData#getHorizonHeight(net.minecraft.world.level.LevelHeightAccessor)}
 	 * while selecting the generator type from the queried position.
@@ -53,6 +57,7 @@ public final class ClientSyncQuery
 		//$$ return isFlat(state, x, z) ? 0.0D : 63.0D;
 		//#endif
 	}
+	//#endif
 
 	/**
 	 * Mirrors {@link net.minecraft.client.multiplayer.ClientLevel.ClientLevelData#voidDarknessOnsetRange()} for one position.

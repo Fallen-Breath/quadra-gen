@@ -81,8 +81,15 @@ public final class AdvertisedWorldTypeQuery
 			return original;
 		}
 		return new CommonPlayerSpawnInfo(
-				original.dimensionType(), original.dimension(), original.seed(), original.gameType(),
-				original.previousGameType(), original.isDebug(), flat, original.lastDeathLocation(), original.portalCooldown()
+				original.dimensionType(), original.dimension(),
+				//#if MC < 26.4
+				original.seed(),
+				//#endif
+				original.gameType(), original.previousGameType(),
+				//#if MC < 26.4
+				original.isDebug(),
+				//#endif
+				flat, original.lastDeathLocation(), original.portalCooldown()
 				//#if MC >= 1.21.3
 				, original.seaLevel()
 				//#endif

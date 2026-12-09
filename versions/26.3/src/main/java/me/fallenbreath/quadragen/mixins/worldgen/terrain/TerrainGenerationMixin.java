@@ -28,7 +28,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -41,6 +40,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
+//#if MC < 26.4
+import net.minecraft.world.level.biome.BiomeManager;
+//#endif
+
 /**
  *          mc >  26.2: subproject 26.3  <--------
  *          mc <= 26.2: subproject 26.2 (main project)
@@ -52,7 +55,11 @@ import java.util.concurrent.CompletableFuture;
 public abstract class TerrainGenerationMixin
 {
 	@Inject(
+			//#if MC >= 26.4
+			//$$ method = "buildTerrain(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/server/level/WorldGenRegion;Ljava/util/Set;)Ljava/util/concurrent/CompletableFuture;",
+			//#else
 			method = "buildTerrain(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/biome/BiomeManager;Lnet/minecraft/server/level/WorldGenRegion;Ljava/util/Set;)Ljava/util/concurrent/CompletableFuture;",
+			//#endif
 			at = @At("HEAD"),
 			cancellable = true
 	)
@@ -62,7 +69,9 @@ public abstract class TerrainGenerationMixin
 			@Local(argsOnly = true) Blender blender,
 			@Local(argsOnly = true) RandomState randomState,
 			@Local(argsOnly = true) StructureManager structureManager,
+			//#if MC < 26.4
 			@Local(argsOnly = true) BiomeManager biomeManager,
+			//#endif
 			@Local(argsOnly = true) WorldGenRegion carverBiomeRegion,
 			@Local(argsOnly = true) Set<Holder<Biome>> possibleBiomes)
 	{
@@ -79,7 +88,9 @@ public abstract class TerrainGenerationMixin
 							blender,
 							randomState,
 							structureManager,
+							//#if MC < 26.4
 							biomeManager,
+							//#endif
 							carverBiomeRegion,
 							possibleBiomes
 					));

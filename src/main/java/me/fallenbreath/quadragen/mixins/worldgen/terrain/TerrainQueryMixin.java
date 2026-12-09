@@ -24,13 +24,16 @@ import me.fallenbreath.quadragen.core.QuadrantPlan;
 import me.fallenbreath.quadragen.runtime.LevelContext;
 import me.fallenbreath.quadragen.runtime.access.GeneratorContextAccess;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+//#if MC < 26.4
+import net.minecraft.world.level.levelgen.Heightmap;
+//#endif
 
 //#if MC >= 1.17.1
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -53,6 +56,7 @@ import net.minecraft.world.level.levelgen.RandomState;
 @Mixin(NoiseBasedChunkGenerator.class)
 public abstract class TerrainQueryMixin
 {
+	//#if MC < 26.4
 	@Inject(method = "getBaseHeight", at = @At("HEAD"), cancellable = true)
 	private void getBaseHeight(
 			int x,
@@ -85,6 +89,7 @@ public abstract class TerrainQueryMixin
 			}
 		}
 	}
+	//#endif
 
 	//#if MC >= 1.16.5
 	@Inject(method = "getBaseColumn", at = @At("HEAD"), cancellable = true)

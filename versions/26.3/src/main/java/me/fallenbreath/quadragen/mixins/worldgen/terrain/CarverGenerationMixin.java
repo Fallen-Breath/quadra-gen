@@ -41,7 +41,11 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class CarverGenerationMixin
 {
 	@ModifyExpressionValue(
+			//#if MC >= 26.4
+			//$$ method = "generateCarvingMask",
+			//#else
 			method = "generateCarvers",
+			//#endif
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/carver/WorldCarver;isStartChunk(Lnet/minecraft/util/RandomSource;)Z")
 	)
 	private boolean filterCarverSource(

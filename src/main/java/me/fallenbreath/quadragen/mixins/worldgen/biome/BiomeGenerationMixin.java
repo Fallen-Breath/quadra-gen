@@ -33,6 +33,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.concurrent.CompletableFuture;
 
+//#if MC >= 26.4
+//$$ import net.minecraft.world.level.chunk.PalettedContainerFactory;
+//$$ import net.minecraft.world.level.chunk.ProtoChunk;
+//#endif
+
 //#if MC >= 26.3
 //$$ import net.minecraft.world.level.chunk.ChunkGenerator;
 //#else
@@ -48,8 +53,11 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 //$$ import java.util.concurrent.Executor;
 //#endif
 
-//#if MC >= 1.19.4
+//#if MC >= 1.19.4 && MC < 26.4
 import net.minecraft.world.level.StructureManager;
+//#endif
+
+//#if MC >= 1.19.4
 import net.minecraft.world.level.levelgen.RandomState;
 //#else
 //$$ import net.minecraft.world.level.StructureFeatureManager;
@@ -59,7 +67,7 @@ import net.minecraft.world.level.levelgen.RandomState;
  * mc >  1.17.1: subproject 26.2 (main project)  <--------
  * mc <= 1.17.1: subproject 1.17.1
  * <p>
- * 26.3 implements biome generation in ChunkGenerator; earlier versions use NoiseBasedChunkGenerator.
+ * Since 26.3, ChunkGenerator handles biome generation. In 26.4 only createNoiseBiomes reads the generator's BiomeSource.
  */
 //#if MC >= 26.3
 //$$ @Mixin(ChunkGenerator.class)
@@ -69,7 +77,9 @@ import net.minecraft.world.level.levelgen.RandomState;
 public abstract class BiomeGenerationMixin
 {
 	@Inject(
-			//#if MC >= 1.21.1
+			//#if MC >= 26.4
+			//$$ method = "createNoiseBiomes",
+			//#elseif MC >= 1.21.1
 			method = "createBiomes(Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkAccess;)Ljava/util/concurrent/CompletableFuture;",
 			//#elseif MC >= 1.19.4
 			//$$ method = "createBiomes(Ljava/util/concurrent/Executor;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkAccess;)Ljava/util/concurrent/CompletableFuture;",
@@ -91,12 +101,18 @@ public abstract class BiomeGenerationMixin
 			@Local(argsOnly = true) RandomState randomState,
 			//#endif
 			@Local(argsOnly = true) Blender blender,
-			//#if MC >= 1.19.4
+			//#if MC >= 26.4
+			//$$ @Local(argsOnly = true) PalettedContainerFactory factory,
+			//#elseif MC >= 1.19.4
 			@Local(argsOnly = true) StructureManager structureManager,
 			//#else
 			//$$ @Local(argsOnly = true) StructureFeatureManager structureManager,
 			//#endif
+			//#if MC >= 26.4
+			//$$ @Local(argsOnly = true) ProtoChunk chunk)
+			//#else
 			@Local(argsOnly = true) ChunkAccess chunk)
+			//#endif
 	{
 		LevelContext context = ((GeneratorContextAccess)this).getLevelContext$quadragen();
 		if (context != null && !chunk.isUpgrading())
@@ -104,7 +120,9 @@ public abstract class BiomeGenerationMixin
 			QuadrantPlan plan = context.getPlanAt(chunk.getPos());
 			if (plan.isFlat())
 			{
-				//#if MC >= 1.21.1
+				//#if MC >= 26.4
+				//$$ cir.setReturnValue(plan.getFlat().getFlatGenerator().createNoiseBiomes(randomState, blender, chunk, factory));
+				//#elseif MC >= 1.21.1
 				cir.setReturnValue(plan.getFlat().getFlatGenerator().createBiomes(randomState, blender, structureManager, chunk));
 				//#elseif MC >= 1.19.4
 				//$$ cir.setReturnValue(plan.getFlat().getFlatGenerator().createBiomes(executor, randomState, blender, structureManager, chunk));

@@ -36,6 +36,10 @@ import java.util.List;
 import net.minecraft.world.level.LevelHeightAccessor;
 //#endif
 
+//#if MC >= 26.4
+//$$ import net.minecraft.world.level.block.LiquidBlock;
+//#endif
+
 //#if MC >= 1.16.5
 import net.minecraft.world.level.NoiseColumn;
 //#endif
@@ -119,6 +123,7 @@ public final class FlatGenerationPlan
 		return this.delayedLayers[index];
 	}
 
+	//#if MC < 26.4
 	/**
 	 * Mirrors {@link net.minecraft.world.level.levelgen.FlatLevelSource#getBaseHeight} using immutable configured layers
 	 * because vanilla mutates its generation layers when splitting delayed placement.
@@ -150,6 +155,7 @@ public final class FlatGenerationPlan
 		//$$ return 0;
 		//#endif
 	}
+	//#endif
 
 	//#if MC >= 1.16.5
 	/**
@@ -167,9 +173,17 @@ public final class FlatGenerationPlan
 		int maxY = Math.min(this.baseY + this.layers.size() - 1, LevelHeightCompat.maxYInclusive(heightAccessor));
 		if (maxY < minY)
 		{
+			//#if MC >= 26.4
+			//$$ return new NoiseColumn(LevelHeightCompat.minY(heightAccessor), 0);
+			//#else
 			return new NoiseColumn(LevelHeightCompat.minY(heightAccessor), new BlockState[0]);
+			//#endif
 		}
+		//#if MC >= 26.4
+		//$$ NoiseColumn column = new NoiseColumn(minY, maxY - minY + 1);
+		//#else
 		BlockState[] column = new BlockState[maxY - minY + 1];
+		//#endif
 		//#elseif MC >= 1.16.5
 		//$$ int minY = Math.max(this.baseY, 0);
 		//$$ int maxY = Math.min(this.baseY + this.layers.size() - 1, 255);
@@ -178,13 +192,25 @@ public final class FlatGenerationPlan
 		//#endif
 		for (int y = minY; y <= maxY; y++)
 		{
-			//#if MC >= 1.17.1
+			//#if MC >= 26.4
+			//$$ BlockState state = this.layers.get(y - this.baseY);
+			//$$ if (state.getBlock() instanceof LiquidBlock)
+			//$$ {
+			//$$ 	column.setFluid(y, state);
+			//$$ }
+			//$$ else if (!state.isAir())
+			//$$ {
+			//$$ 	column.setSolid(y);
+			//$$ }
+			//#elseif MC >= 1.17.1
 			column[y - minY] = this.layers.get(y - this.baseY);
 			//#elseif MC >= 1.16.5
 			//$$ column[y] = this.layers.get(y - this.baseY);
 			//#endif
 		}
-		//#if MC >= 1.17.1
+		//#if MC >= 26.4
+		//$$ return column;
+		//#elseif MC >= 1.17.1
 		return new NoiseColumn(minY, column);
 		//#elseif MC >= 1.16.5
 		//$$ return new NoiseColumn(column);

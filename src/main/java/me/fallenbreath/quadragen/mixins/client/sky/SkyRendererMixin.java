@@ -34,6 +34,10 @@ import net.minecraft.client.renderer.SkyRenderer;
 //$$ import net.minecraft.client.renderer.LevelRenderer;
 //#endif
 
+/**
+ * mc >= 26.4: subproject 26.4
+ * mc <  26.4: subproject 26.2 (main project)  <--------
+ */
 //#if MC >= 1.21.10
 @Mixin(SkyRenderer.class)
 //#else

@@ -56,7 +56,7 @@ preprocess {
 	mc12111.link(mc2601, null)
 	mc2601.link(mc2602, null)
 	mc2602.link(mc2603, null)
-	mc2603.link(mc2604, null)
+	mc2603.link(mc2604, file('versions/mapping-26.3-26.4.txt'))
 
 	// See https://github.com/Fallen-Breath/fabric-mod-template/blob/1d72d77a1c5ce0bf060c2501270298a12adab679/build.gradle#L55-L63
 	for (final def node in getNodes()) {

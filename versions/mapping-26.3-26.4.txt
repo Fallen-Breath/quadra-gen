@@ -1,0 +1,3 @@
+net.minecraft.world.level.NoiseColumn net.minecraft.world.level.levelgen.NoiseColumn
+net.minecraft.world.level.biome.BiomeResolver net.minecraft.world.level.biome.NoiseBiomeResolver
+net.minecraft.world.level.levelgen.BelowZeroRetrogen net.minecraft.world.level.levelgen.RetroGen
